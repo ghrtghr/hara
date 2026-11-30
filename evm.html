@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>داشبورد ارزش کسب‌شده (EVM) — احداث و تجهیز سوله صنعتی</title>
+
+  <!-- Google Fonts: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          },
+          colors: {
+            topbar: '#0f1530',
+            sidebar: '#262e4d',
+            canvas: '#171e38',
+            shell: '#242d4c',
+            card: '#161c38',
+            iconbox: '#222a4d',
+            accent: '#38a3f1',
+            accentBright: '#42b0ff',
+            pill: '#3794e6',
+            violetAcc: '#7c4dff',
+            slateBar: '#2d3659',
+            good: '#22c55e',
+            warn: '#f59e0b',
+            bad: '#ff5277',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================
+       Design Tokens & Base Styling
+       ========================================= */
+    :root {
+      --bg-topbar: #0f1530;
+      --bg-sidebar: #262e4d;
+      --bg-canvas-1: #171e38;
+      --bg-canvas-2: #1e2747;
+      --bg-shell: #242d4c;
+      --bg-card: #161c38;
+      --bg-icon: #222a4d;
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-card: rgba(255, 255, 255, 0.05);
+      --accent-blue: #38a3f1;
+      --accent-blue-light: #42b0ff;
+      --accent-purple: #7c4dff;
+      --accent-cyan: #22d3ee;
+      --slate-bar: #2d3659;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ff5277;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background: linear-gradient(135deg, var(--bg-canvas-1) 0%, var(--bg-canvas-2) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle Dark Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121830;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #33406b;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #46578f;
+    }
+
+    /* Ambient Translucent Background Glow Circles (Template Aesthetic) */
+    .bg-glow-1 {
+      position: fixed;
+      top: -120px;
+      left: -100px;
+      width: 520px;
+      height: 520px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56, 163, 241, 0.11) 0%, rgba(56, 163, 241, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-glow-2 {
+      position: fixed;
+      bottom: -140px;
+      right: 180px;
+      width: 560px;
+      height: 560px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(124, 77, 255, 0.10) 0%, rgba(124, 77, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Dashboard Card */
+    .dash-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dash-card:hover {
+      border-color: rgba(56, 163, 241, 0.18);
+    }
+
+    /* Custom Dark Select Dropdown */
+    .filter-select {
+      width: 100%;
+      background-color: #1c2445;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 6px;
+      padding: 7px 10px 7px 28px;
+      font-size: 0.78rem;
+      font-family: 'Vazirmatn', sans-serif;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2394a3b8' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 10px center;
+    }
+    .filter-select:focus,
+    .filter-select:hover {
+      border-color: var(--accent-blue);
+      background-color: #212b52;
+    }
+
+    /* Sidebar Transitions */
+    .sidebar-panel {
+      width: 220px;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s ease;
+    }
+    .sidebar-panel.collapsed {
+      width: 68px;
+    }
+    .sidebar-panel.collapsed .nav-label,
+    .sidebar-panel.collapsed .sidebar-footer-text,
+    .sidebar-panel.collapsed .sidebar-section-title {
+      display: none;
+    }
+    .sidebar-panel.collapsed .nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Floating Action Buttons */
+    .fab-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #38a3f1, #2684d4);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(56, 163, 241, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      position: relative;
+    }
+    .fab-btn:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 6px 18px rgba(56, 163, 241, 0.5);
+      filter: brightness(1.08);
+    }
+
+    /* Interactive Tooltip for SVG Charts */
+    #chart-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      background: rgba(15, 21, 48, 0.96);
+      border: 1px solid rgba(56, 163, 241, 0.4);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      color: #f8fafc;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      min-width: 145px;
+    }
+    #chart-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Toast Notification */
+    #toast-box {
+      position: fixed;
+      top: 68px;
+      left: 20px;
+      z-index: 70;
+      background: #161c38;
+      border: 1px solid #38a3f1;
+      color: #f1f5f9;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Bar Chart Hover */
+    .bar-row {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .bar-row:hover .bar-fill-muted {
+      background-color: #38a3f1 !important;
+    }
+
+    /* Print Friendly Styles */
+    @media print {
+      body {
+        background: #0f1530 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      header, aside, #fab-container, #mobile-drawer-overlay, #filter-column {
+        display: none !important;
+      }
+      #dashboard-shell {
+        margin: 0 !important;
+        padding: 10px !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .dash-card {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-accent/30 selection:text-white">
+  <!-- Ambient Background Glows -->
+  <div class="bg-glow-1"></div>
+  <div class="bg-glow-2"></div>
+
+  <!-- Interactive Chart Tooltip -->
+  <div id="chart-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Toast Message Box (replaces alert) -->
+  <div id="toast-box" role="status" aria-live="polite">
+    <span class="w-2 h-2 rounded-full bg-accent"></span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- =========================================
+       TOP NAVIGATION BAR (54px, #0f1530)
+       ========================================= -->
+  <header class="sticky top-0 z-40 h-[54px] bg-topbar border-b border-white/[0.06] px-4 flex items-center justify-between gap-3">
+    <!-- Right side (RTL Start): Mobile menu + Logo + Brand -->
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition" aria-label="باز کردن منو">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+      <!-- Circular Wave / Industrial Emblem SVG -->
+      <div class="w-8 h-8 rounded-full bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="#38a3f1" stroke-width="2" stroke-dasharray="60 12" />
+          <path d="M8 18c2.5-4.5 5.5-4.5 8 0s5.5 4.5 8 0" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M10 13c2-3 4-3 6 0s4 3 6 0" stroke="#7c4dff" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <div class="h-5 w-px bg-white/15 hidden sm:block"></div>
+      <span class="text-sm sm:text-[15px] font-semibold text-sky-200/90 truncate tracking-tight">داشبورد مدیریت پروژه</span>
+    </div>
+
+    <!-- Left side (RTL End): White Search Bar + Utility Icons -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="relative w-40 sm:w-64 md:w-72">
+        <input
+          id="global-search"
+          type="text"
+          placeholder="جستجو در بسته‌های کاری..."
+          class="w-full h-8 bg-white text-slate-800 placeholder-slate-400 text-xs rounded-md pr-8 pl-3 outline-none focus:ring-2 focus:ring-accent transition"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute right-2.5 top-2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+        </svg>
+      </div>
+
+      <button id="top-notif-btn" type="button" title="هشدارهای پروژه" class="relative p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
+        </svg>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-bad ring-2 ring-topbar"></span>
+      </button>
+
+      <button id="top-print-btn" type="button" title="چاپ گزارش" class="hidden sm:flex p-2 rounded-lg text-slate-300 hover:bg-white/10 hover:text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+        </svg>
+      </button>
+
+      <div class="w-8 h-8 rounded-full bg-gradient-to-br from-accent to-violetAcc border border-white/25 flex items-center justify-center text-xs font-bold text-white shadow-sm shrink-0" title="مدیر پروژه">
+        م‌پ
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer-overlay" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- =========================================
+       APP SHELL: RIGHT SIDEBAR + MAIN CANVAS
+       ========================================= -->
+  <div class="relative z-10 flex min-h-[calc(100vh-54px)]">
+
+    <!-- Collapsible Right Sidebar (#262e4d) -->
+    <aside
+      id="sidebar"
+      class="sidebar-panel fixed lg:sticky top-[54px] right-0 z-50 lg:z-20 h-[calc(100vh-54px)] bg-sidebar border-l border-white/[0.06] flex flex-col justify-between translate-x-full lg:translate-x-0 shrink-0"
+    >
+      <div class="p-3 flex flex-col gap-1 overflow-y-auto">
+        <!-- Collapse Toggle Row -->
+        <div class="flex items-center justify-between px-2 py-2 mb-1">
+          <button id="sidebar-collapse-btn" type="button" class="hidden lg:flex p-1.5 rounded-md text-slate-300 hover:bg-white/10 hover:text-white transition" title="جمع‌کردن / بازکردن منو">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <span class="sidebar-section-title text-[11px] font-medium text-slate-400">منوی گزارش</span>
+          <button id="mobile-close-btn" type="button" class="lg:hidden p-1.5 rounded-md text-slate-300 hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="h-px bg-white/10 my-1"></div>
+
+        <!-- Navigation Items -->
+        <nav class="flex flex-col gap-1.5 mt-1" aria-label="ناوبری بخش‌های داشبورد">
+          <a href="#section-overview" data-nav="overview" class="nav-item active-nav flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold bg-pill text-white shadow-md shadow-sky-500/20 transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h4v-6h4v6h4a1 1 0 001-1V10" />
+            </svg>
+            <span class="nav-label truncate">نمای کلی</span>
+          </a>
+
+          <a href="#section-wbs-table" data-nav="wbs" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/[0.07] hover:text-white transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10M4 18h10" />
+            </svg>
+            <span class="nav-label truncate">بسته‌های کاری (WBS)</span>
+          </a>
+
+          <a href="#section-curves" data-nav="curves" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/[0.07] hover:text-white transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+            </svg>
+            <span class="nav-label truncate">منحنی S و روند شاخص‌ها</span>
+          </a>
+
+          <a href="#section-eac" data-nav="eac" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/[0.07] hover:text-white transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-2.2 0-4 1.3-4 3s1.8 3 4 3 4 1.3 4 3-1.8 3-4 3m0-12V4m0 16v-2" />
+            </svg>
+            <span class="nav-label truncate">پیش‌بینی هزینه (EAC)</span>
+          </a>
+
+          <a href="#section-actions" data-nav="actions" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-slate-300 hover:bg-white/[0.07] hover:text-white transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="nav-label truncate">اقدامات و شفاف‌سازی</span>
+          </a>
+        </nav>
+
+        <!-- Quick Legend Box inside Sidebar -->
+        <div class="sidebar-section-title mt-5 mx-1 p-3 rounded-lg bg-[#1d2440] border border-white/[0.06] text-[11px] space-y-2">
+          <div class="font-semibold text-slate-300 mb-1">راهنمای آستانه شاخص‌ها</div>
+          <div class="flex items-center justify-between text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-good"></span>مطلوب</span>
+            <span class="text-good font-semibold">≥ ۰٫۹۵</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-warn"></span>هشدار</span>
+            <span class="text-warn font-semibold">۰٫۹۰ تا ۰٫۹۵</span>
+          </div>
+          <div class="flex items-center justify-between text-slate-300">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-bad"></span>بحرانی</span>
+            <span class="text-bad font-semibold">&lt; ۰٫۹۰</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="bg-[#2375b8]/90 px-3 py-2.5 flex items-center justify-between text-[11px] text-white font-medium">
+        <span class="sidebar-footer-text truncate">نسخه EVM · واحد: میلیون تومان</span>
+        <span class="w-5 h-5 rounded-full bg-white text-[#2375b8] font-bold flex items-center justify-center shrink-0 text-xs" title="استاندارد مدیریت ارزش کسب‌شده (PMBOK / Earned Schedule)">i</span>
+      </div>
+    </aside>
+
+    <!-- =========================================
+         MAIN CANVAS AREA
+         ========================================= -->
+    <main class="flex-1 p-3 sm:p-5 lg:p-6 min-w-0">
+      <!-- Inner Rounded Dashboard Shell (#242d4c) -->
+      <div id="dashboard-shell" class="bg-shell/95 rounded-[14px] p-4 sm:p-5 border border-white/[0.06] shadow-2xl">
+
+        <!-- Dashboard Header & Verdict Pill -->
+        <div id="section-overview" class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-5 pb-4 border-b border-white/[0.07]">
+          <!-- Right: Emblem + Title + Subtitle -->
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="w-12 h-12 rounded-full bg-[#161c38] border border-accent/35 flex items-center justify-center shrink-0 shadow-lg">
+              <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="14" stroke="#38a3f1" stroke-width="2.2" stroke-dasharray="68 14" />
+                <path d="M9 21l5-6 4 4 9-9" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="27" cy="10" r="2.5" fill="#7c4dff" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg md:text-xl font-extrabold text-white tracking-tight leading-snug">
+                داشبورد ارزش کسب‌شده (EVM) — احداث و تجهیز سوله صنعتی
+              </h1>
+              <p id="header-subtitle" class="text-xs text-slate-300/90 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span>تاریخ وضعیت: <strong class="text-white font-semibold">پایان ماه ۴ از ۶</strong></span>
+                <span class="text-white/25">|</span>
+                <span>بودجه کل (BAC): <strong class="text-sky-300 font-semibold">۱٬۰۰۰ میلیون تومان</strong></span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Left: Compact Status Alert Pill -->
+          <div class="bg-[#2c1528]/90 border border-bad/55 rounded-xl px-3.5 py-2.5 flex items-start sm:items-center gap-2.5 max-w-2xl shadow-md">
+            <span class="text-bad text-sm leading-none mt-0.5 sm:mt-0 shrink-0">▲</span>
+            <p class="text-[11.5px] sm:text-xs text-rose-100 leading-relaxed font-medium">
+              <strong class="text-bad font-bold">نیازمند اقدام مدیریتی:</strong>
+              حدود ۱ ماه تأخیر و ۶۵ تا ۲۲۵ میلیون تومان اضافه‌هزینه پیش‌بینی‌شده
+              <span class="inline-block bg-bad/20 text-rose-200 px-1.5 py-0.5 rounded text-[11px] font-bold mr-1">CPI ماه ۴: ۰٫۷۴</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- =========================================
+             MAIN GRID: RIGHT FILTER PANEL + CONTENT GRID
+             ========================================= -->
+        <div class="grid grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)] gap-4 items-start">
+
+          <!-- RIGHT FILTER COLUMN (Matches Template's Tall Left Filter Card) -->
+          <section id="filter-column" class="dash-card p-4 lg:sticky lg:top-[70px]">
+            <div class="flex items-center gap-2 pb-3 mb-4 border-b border-white/10">
+              <svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z" />
+              </svg>
+              <h2 class="text-sm font-bold text-white">فیلترها</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+              <!-- Filter 1: Period -->
+              <div>
+                <label for="filter-month" class="block text-[11px] font-medium text-slate-300 mb-1.5">دوره گزارش (ماه)</label>
+                <select id="filter-month" class="filter-select">
+                  <option value="4" selected>پایان ماه ۴ (فعلی)</option>
+                  <option value="3">پایان ماه ۳</option>
+                  <option value="2">پایان ماه ۲</option>
+                  <option value="1">پایان ماه ۱</option>
+                </select>
+              </div>
+
+              <!-- Filter 2: WBS -->
+              <div>
+                <label for="filter-wbs" class="block text-[11px] font-medium text-slate-300 mb-1.5">بسته کاری (WBS)</label>
+                <select id="filter-wbs" class="filter-select">
+                  <option value="all" selected>همه بسته‌ها</option>
+                  <option value="1.1">۱٫۱ طراحی و مجوزها</option>
+                  <option value="1.2">۱٫۲ خاکی و فونداسیون</option>
+                  <option value="1.3">۱٫۳ اسکلت و سقف</option>
+                  <option value="1.4">۱٫۴ تأسیسات</option>
+                  <option value="1.5">۱٫۵ نازک‌کاری و راه‌اندازی</option>
+                </select>
+              </div>
+
+              <!-- Filter 3: Status -->
+              <div>
+                <label for="filter-status" class="block text-[11px] font-medium text-slate-300 mb-1.5">وضعیت عملکرد</label>
+                <select id="filter-status" class="filter-select">
+                  <option value="all" selected>همه وضعیت‌ها</option>
+                  <option value="bad">بحرانی (&lt;۰٫۹۰)</option>
+                  <option value="warn">هشدار (۰٫۹۰ تا ۰٫۹۵)</option>
+                  <option value="good">مطلوب (≥۰٫۹۵)</option>
+                </select>
+              </div>
+
+              <!-- Filter 4: EAC Scenario -->
+              <div>
+                <label for="filter-eac" class="block text-[11px] font-medium text-slate-300 mb-1.5">سناریوی پیش‌بینی (EAC)</label>
+                <select id="filter-eac" class="filter-select">
+                  <option value="combined" selected>ترکیبی (CPI×SPI)</option>
+                  <option value="current">ادامه کارایی فعلی</option>
+                  <option value="budgeted">بقیه کار طبق بودجه</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Active Filter Summary Badge -->
+            <div id="active-filter-hint" class="hidden mt-3 text-[11px] text-sky-300 bg-accent/10 border border-accent/25 rounded-md px-2.5 py-1.5">
+              فیلتر فعال اعمال شده است
+            </div>
+
+            <!-- Reset Button -->
+            <button
+              id="reset-filters-btn"
+              type="button"
+              class="mt-5 w-full py-2.5 px-3 rounded-lg bg-accent hover:bg-accentBright text-white text-xs font-bold shadow-lg shadow-sky-500/25 transition active:scale-[0.98] cursor-pointer"
+            >
+              بازنشانی فیلترها
+            </button>
+          </section>
+
+          <!-- =========================================
+               MAIN CONTENT GRID (LEFT OF FILTER PANEL)
+               ========================================= -->
+          <div class="flex flex-col gap-4 min-w-0">
+
+            <!-- ROW 1: 4 KPI CARDS -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="شاخص‌های کلیدی عملکرد">
+              <!-- KPI 1: CPI -->
+              <article class="dash-card p-4 flex flex-col justify-between min-h-[138px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-medium text-slate-300">شاخص هزینه (CPI)</div>
+                    <div id="kpi-cpi-val" class="text-2xl sm:text-[26px] font-extrabold text-white mt-1 leading-tight">۰٫۹۰۰</div>
+                  </div>
+                  <div class="w-9 h-9 rounded-lg bg-iconbox border border-white/[0.07] flex items-center justify-center text-sky-300 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-2 0-3.5 1.1-3.5 2.5S10 13 12 13s3.5 1.1 3.5 2.5S14 18 12 18m0-10V6m0 12v2" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex items-end justify-between gap-2 mt-3">
+                  <div class="min-w-0">
+                    <div id="kpi-cpi-status" class="text-[11px] font-bold text-warn truncate">● هشدار، لب مرز بحرانی</div>
+                    <div id="kpi-cpi-sub" class="text-[11px] text-slate-400 mt-0.5">CV: −۶۵ میلیون تومان</div>
+                  </div>
+                  <svg id="spark-cpi" class="w-20 h-9 shrink-0 overflow-visible" viewBox="0 0 90 38" aria-hidden="true"></svg>
+                </div>
+              </article>
+
+              <!-- KPI 2: SPI -->
+              <article class="dash-card p-4 flex flex-col justify-between min-h-[138px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-medium text-slate-300">شاخص زمان‌بندی (SPI)</div>
+                    <div id="kpi-spi-val" class="text-2xl sm:text-[26px] font-extrabold text-white mt-1 leading-tight">۰٫۸۰۱</div>
+                  </div>
+                  <div class="w-9 h-9 rounded-lg bg-iconbox border border-white/[0.07] flex items-center justify-center text-sky-300 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="8" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex items-end justify-between gap-2 mt-3">
+                  <div class="min-w-0">
+                    <div id="kpi-spi-status" class="text-[11px] font-bold text-bad truncate">▲ بحرانی</div>
+                    <div id="kpi-spi-sub" class="text-[11px] text-slate-400 mt-0.5">SV: −۱۴۵ میلیون تومان</div>
+                  </div>
+                  <svg id="spark-spi" class="w-20 h-9 shrink-0 overflow-visible" viewBox="0 0 90 38" aria-hidden="true"></svg>
+                </div>
+              </article>
+
+              <!-- KPI 3: SPI(t) -->
+              <article class="dash-card p-4 flex flex-col justify-between min-h-[138px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-medium text-slate-300">شاخص زمانی SPI(t)</div>
+                    <div id="kpi-spit-val" class="text-2xl sm:text-[26px] font-extrabold text-white mt-1 leading-tight">۰٫۸۵۵</div>
+                  </div>
+                  <div class="w-9 h-9 rounded-lg bg-iconbox border border-white/[0.07] flex items-center justify-center text-sky-300 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path stroke-linecap="round" d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex items-end justify-between gap-2 mt-3">
+                  <div class="min-w-0">
+                    <div id="kpi-spit-status" class="text-[11px] font-bold text-bad truncate">▲ بحرانی</div>
+                    <div id="kpi-spit-sub" class="text-[11px] text-slate-400 mt-0.5 truncate">مدت پیش‌بینی: ۷٫۰۲ ماه (برنامه ۶)</div>
+                  </div>
+                  <svg id="spark-spit" class="w-20 h-9 shrink-0 overflow-visible" viewBox="0 0 90 38" aria-hidden="true"></svg>
+                </div>
+              </article>
+
+              <!-- KPI 4: TCPI -->
+              <article class="dash-card p-4 flex flex-col justify-between min-h-[138px]">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-medium text-slate-300">TCPI برای ماندن در BAC</div>
+                    <div id="kpi-tcpi-val" class="text-2xl sm:text-[26px] font-extrabold text-white mt-1 leading-tight">۱٫۱۹</div>
+                  </div>
+                  <div class="w-9 h-9 rounded-lg bg-iconbox border border-white/[0.07] flex items-center justify-center text-sky-300 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="flex items-end justify-between gap-2 mt-3">
+                  <div class="min-w-0">
+                    <div id="kpi-tcpi-status" class="text-[11px] font-bold text-bad truncate">▲ دستیابی بعید</div>
+                    <div id="kpi-tcpi-sub" class="text-[11px] text-slate-400 mt-0.5 truncate">EAC ترکیبی: ۱٬۲۲۵</div>
+                  </div>
+                  <svg id="spark-tcpi" class="w-20 h-9 shrink-0 overflow-visible" viewBox="0 0 90 38" aria-hidden="true"></svg>
+                </div>
+              </article>
+            </section>
+
+            <!-- ROW 2: 4 ANALYTICAL CARDS (Matching Template Middle Row) -->
+            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+              <!-- Card 2.1: Multi-ring Donut — پیشرفت و مصرف بودجه -->
+              <article class="dash-card p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="text-xs sm:text-[13px] font-bold text-white">پیشرفت و مصرف بودجه</h2>
+                  <span id="budget-month-badge" class="text-[10px] px-2 py-0.5 rounded bg-white/5 text-slate-300">ماه ۴</span>
+                </div>
+
+                <div class="flex items-center justify-center my-2">
+                  <svg id="donut-budget" class="w-36 h-36" viewBox="0 0 150 150" role="img" aria-label="نمودار پیشرفت و مصرف بودجه"></svg>
+                </div>
+
+                <div id="legend-budget" class="space-y-2 mt-2 text-xs"></div>
+              </article>
+
+              <!-- Card 2.2: Horizontal Bars — ارزش کسب‌شده (EV) بسته‌های کاری -->
+              <article class="dash-card p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-xs sm:text-[13px] font-bold text-white">ارزش کسب‌شده (EV) بسته‌ها</h2>
+                  <span class="text-[10px] text-slate-400">میلیون تومان</span>
+                </div>
+                <div id="bars-ev-wbs" class="space-y-3 flex-1 flex flex-col justify-center"></div>
+                <div class="text-[10px] text-slate-400 mt-3 pt-2 border-t border-white/[0.05]">
+                  برای فیلتر کردن، روی هر میله کلیک کنید
+                </div>
+              </article>
+
+              <!-- Card 2.3: Horizontal Bars — پیش‌بینی هزینه نهایی (EAC) -->
+              <article id="section-eac" class="dash-card p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-xs sm:text-[13px] font-bold text-white">پیش‌بینی هزینه نهایی (EAC)</h2>
+                  <span class="text-[10px] text-slate-400">در برابر BAC</span>
+                </div>
+                <div id="bars-eac" class="space-y-3 flex-1 flex flex-col justify-center"></div>
+                <div id="eac-overrun-note" class="text-[10.5px] text-rose-300/90 mt-3 pt-2 border-t border-white/[0.05] flex items-center justify-between">
+                  <span>اضافه‌هزینه سناریو انتخابی:</span>
+                  <strong id="eac-overrun-val" class="text-bad font-bold">+۲۲۵ میلیون تومان</strong>
+                </div>
+              </article>
+
+              <!-- Card 2.4: Ranked Thin Progress Bars — درصد پیشرفت فیزیکی (Top IT Agent Style) -->
+              <article class="dash-card p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                  <h2 class="text-xs sm:text-[13px] font-bold text-white">درصد پیشرفت فیزیکی (WBS)</h2>
+                  <span class="text-[10px] text-sky-300 font-semibold">تجمعی</span>
+                </div>
+                <div id="ranked-progress" class="space-y-3 flex-1 flex flex-col justify-center"></div>
+              </article>
+            </section>
+
+            <!-- ROW 3: 4-COLUMN GRID (1 Donut + 2-Col Wide Curve Chart + 1 Actions/Clarifications Card) -->
+            <section id="section-curves" class="grid grid-cols-1 xl:grid-cols-4 gap-4">
+
+              <!-- Card 3.1: Donut — توزیع هزینه واقعی (AC) بسته‌های کاری -->
+              <article class="dash-card p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2">
+                  <h2 class="text-xs sm:text-[13px] font-bold text-white">توزیع هزینه واقعی (AC)</h2>
+                  <span class="text-[10px] text-slate-400">جمع: ۶۵۰</span>
+                </div>
+
+                <div class="flex items-center justify-center my-2">
+                  <svg id="donut-ac" class="w-36 h-36" viewBox="0 0 150 150" role="img" aria-label="نمودار توزیع هزینه واقعی"></svg>
+                </div>
+
+                <div id="legend-ac" class="space-y-1.5 mt-2 text-[11px]"></div>
+              </article>
+
+              <!-- Card 3.2: Wide Smooth Line Chart (Spans 2 Columns) — منحنی S تجمعی / روند شاخص‌ها -->
+              <article class="dash-card p-4 xl:col-span-2 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <div>
+                    <h2 id="main-chart-title" class="text-xs sm:text-[13px] font-bold text-white">منحنی S تجمعی پروژه</h2>
+                    <div id="main-chart-legend" class="flex flex-wrap items-center gap-3 mt-1.5 text-[11px] text-slate-300"></div>
+                  </div>
+
+                  <!-- Template-Style Toggle Buttons (S-Curve vs Indices Trend) -->
+                  <div class="flex items-center gap-1.5 bg-[#10152b] p-1 rounded-lg border border-white/[0.06]">
+                    <button
+                      id="btn-mode-scurve"
+                      type="button"
+                      class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 bg-accent text-white shadow transition cursor-pointer"
+                      title="منحنی S تجمعی (PV / EV / AC)"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l5-5 4 3 8-9" />
+                      </svg>
+                      <span>منحنی S</span>
+                    </button>
+                    <button
+                      id="btn-mode-trend"
+                      type="button"
+                      class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer"
+                      title="روند شاخص‌های تجمعی (CPI / SPI / SPI(t))"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5M12 16V8M17 16v-7" />
+                      </svg>
+                      <span>روند شاخص‌ها</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Smooth SVG Chart Container -->
+                <div class="w-full relative mt-1">
+                  <svg id="main-curve-svg" class="w-full h-[235px] sm:h-[250px] overflow-visible" viewBox="0 0 560 235" role="img" aria-label="نمودار تحلیلی پروژه"></svg>
+                </div>
+              </article>
+
+              <!-- Card 3.3: Actions & Clarifications Card with 2-Tab Switch -->
+              <article id="section-actions" class="dash-card p-4 flex flex-col justify-between">
+                <div>
+                  <!-- Tabs Header -->
+                  <div class="flex items-center gap-1 bg-[#10152b] p-1 rounded-lg border border-white/[0.06] mb-3">
+                    <button id="tab-actions" type="button" class="flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold bg-accent text-white transition cursor-pointer">
+                      اقدامات پیشنهادی (۴)
+                    </button>
+                    <button id="tab-clarify" type="button" class="flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer">
+                      شفاف‌سازی (۳)
+                    </button>
+                  </div>
+
+                  <!-- Tab Panel 1: Actions -->
+                  <div id="panel-actions" class="space-y-2.5 text-[11.5px] leading-relaxed text-slate-200">
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-accent/20 text-accent font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۱</span>
+                      <span>برآورد جدید هزینه باقی‌مانده اسکلت و سقف (بودجه باقی‌مانده ۱۴۰، با کارایی فعلی حدود ۱۶۷)</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-accent/20 text-accent font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۲</span>
+                      <span>بررسی علت افت ماه ۴ با تفکیک هزینه همان ماه</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-accent/20 text-accent font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۳</span>
+                      <span>کنترل مسیر بحرانی برای اسکلت و تأسیسات</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-accent/20 text-accent font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۴</span>
+                      <span>تهیه برنامه جبرانی همراه با برآورد هزینه آن</span>
+                    </div>
+                  </div>
+
+                  <!-- Tab Panel 2: Clarifications -->
+                  <div id="panel-clarify" class="hidden space-y-2.5 text-[11.5px] leading-relaxed text-slate-200">
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-violetAcc/25 text-violet-300 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۱</span>
+                      <span>علت اضافه‌هزینه فونداسیون و اسکلت</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-violetAcc/25 text-violet-300 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۲</span>
+                      <span>کامل بودن ثبت هزینه‌ها و تعهدات تا پایان ماه ۴</span>
+                    </div>
+                    <div class="flex items-start gap-2 bg-[#1c2343] p-2.5 rounded-lg border border-white/[0.04]">
+                      <span class="w-5 h-5 rounded-full bg-violetAcc/25 text-violet-300 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">۳</span>
+                      <span>هزینه ماهانه به تفکیک بسته کاری</span>
+                    </div>
+                    <div class="mt-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-200/95">
+                      <strong>نکته فنی:</strong> Earned Schedule جای تحلیل مسیر بحرانی را نمی‌گیرد.
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- ROW 4: FULL-WIDTH WBS PERFORMANCE TABLE -->
+            <section id="section-wbs-table" class="dash-card p-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <div>
+                  <h2 class="text-sm font-bold text-white">جدول تفصیلی عملکرد بسته‌های کاری (تجمعی تا پایان ماه ۴)</h2>
+                  <p class="text-[11px] text-slate-400 mt-0.5">
+                    ● هشدار: ۰٫۹۰ تا ۰٫۹۵ &nbsp;·&nbsp; ▲ بحرانی: کمتر از ۰٫۹۰ &nbsp;·&nbsp; ✓ مطلوب: ۰٫۹۵ و بالاتر
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 text-[11px]">
+                  <span id="wbs-count-badge" class="px-2.5 py-1 rounded-md bg-white/5 text-slate-300 border border-white/[0.06]">
+                    نمایش ۵ از ۵ بسته کاری
+                  </span>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto rounded-lg border border-white/[0.06]">
+                <table class="w-full text-right border-collapse text-xs whitespace-nowrap">
+                  <thead>
+                    <tr class="bg-[#11162e] text-slate-300 border-b border-white/[0.08]">
+                      <th class="py-3 px-3.5 font-semibold">بسته کاری</th>
+                      <th class="py-3 px-3 font-semibold">پیشرفت</th>
+                      <th class="py-3 px-3 font-semibold">PV</th>
+                      <th class="py-3 px-3 font-semibold">EV</th>
+                      <th class="py-3 px-3 font-semibold">AC</th>
+                      <th class="py-3 px-3 font-semibold">CV</th>
+                      <th class="py-3 px-3 font-semibold">SV</th>
+                      <th class="py-3 px-3 font-semibold">CPI</th>
+                      <th class="py-3 px-3 font-semibold">SPI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="wbs-table-body" class="divide-y divide-white/[0.05]"></tbody>
+                </table>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =========================================
+       FLOATING QUICK ACTION BUTTONS (BOTTOM-LEFT)
+       Mirrors Template's Bottom-Right Circular Sky-Blue Buttons
+       ========================================= -->
+  <div id="fab-container" class="fixed bottom-4 left-4 z-30 flex items-center gap-2">
+    <button id="fab-export" type="button" class="fab-btn" title="خروجی CSV از جدول بسته‌های کاری" aria-label="خروجی CSV">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+      </svg>
+    </button>
+    <button id="fab-table" type="button" class="fab-btn" title="پرش به جدول بسته‌های کاری" aria-label="جدول بسته‌های کاری">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M9 4v16M4 4h16a1 1 0 011 1v14a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z" />
+      </svg>
+    </button>
+    <button id="fab-reset" type="button" class="fab-btn" title="بازنشانی فیلترها" aria-label="بازنشانی فیلترها">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0019 13M18.4 9A8 8 0 005 11" />
+      </svg>
+    </button>
+    <button id="fab-print" type="button" class="fab-btn" title="چاپ داشبورد" aria-label="چاپ داشبورد">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================
+       DASHBOARD DATA & INTERACTIVE LOGIC
+       ========================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------
+         1. Persian Formatting Helpers
+         ----------------------------------------- */
+      const fa = (num, decimals = 0) => {
+        if (num === null || num === undefined || Number.isNaN(num)) return '—';
+        return Number(num).toLocaleString('fa-IR', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        });
+      };
+
+      const signedFa = (num, decimals = 0) => {
+        if (num === 0) return fa(0, decimals);
+        return (num < 0 ? '−' : '+') + fa(Math.abs(num), decimals);
+      };
+
+      const statusMeta = (val) => {
+        if (val === null || val === undefined) {
+          return { key: 'none', cls: 'text-slate-400', bg: 'bg-white/5', icon: '', label: '—' };
+        }
+        if (val >= 0.95) {
+          return { key: 'good', cls: 'text-good', bg: 'bg-good/15', icon: '✓', label: 'مطلوب' };
+        }
+        if (val >= 0.9) {
+          return { key: 'warn', cls: 'text-warn', bg: 'bg-warn/15', icon: '●', label: 'هشدار، لب مرز بحرانی' };
+        }
+        return { key: 'bad', cls: 'text-bad', bg: 'bg-bad/15', icon: '▲', label: 'بحرانی' };
+      };
+
+      /* -----------------------------------------
+         2. Project EVM Dataset (Exact Source Values)
+         ----------------------------------------- */
+      const BAC = 1000;
+
+      const MONTHLY_DATA = [
+        { month: 1, pv: 100, ev: 90, ac: 95, cpi: 0.947, spi: 0.900, spit: 0.900, estDur: 6.67, tcpi: 1.01 },
+        { month: 2, pv: 250, ev: 255, ac: 260, cpi: 0.981, spi: 1.020, spit: 1.011, estDur: 5.93, tcpi: 1.01 },
+        { month: 3, pv: 480, ev: 445, ac: 460, cpi: 0.967, spi: 0.927, spit: 0.949, estDur: 6.32, tcpi: 1.03 },
+        { month: 4, pv: 730, ev: 585, ac: 650, cpi: 0.900, spi: 0.801, spit: 0.855, estDur: 7.02, tcpi: 1.19 },
+        { month: 5, pv: 920, ev: null, ac: null, cpi: null, spi: null, spit: null, estDur: null, tcpi: null },
+        { month: 6, pv: 1000, ev: null, ac: null, cpi: null, spi: null, spit: null, estDur: null, tcpi: null },
+      ];
+
+      const WBS_DATA = [
+        { id: '1.1', name: '۱٫۱ طراحی و مجوزها', short: 'طراحی و مجوزها', progress: 100, pv: 100, ev: 100, ac: 95 },
+        { id: '1.2', name: '۱٫۲ خاکی و فونداسیون', short: 'خاکی و فونداسیون', progress: 100, pv: 200, ev: 200, ac: 225 },
+        { id: '1.3', name: '۱٫۳ اسکلت و سقف', short: 'اسکلت و سقف', progress: 60, pv: 300, ev: 210, ac: 250 },
+        { id: '1.4', name: '۱٫۴ تأسیسات', short: 'تأسیسات', progress: 30, pv: 120, ev: 75, ac: 80 },
+        { id: '1.5', name: '۱٫۵ نازک‌کاری و راه‌اندازی', short: 'نازک‌کاری و راه‌اندازی', progress: 0, pv: 10, ev: 0, ac: 0 },
+      ].map((item) => {
+        const cv = item.ev - item.ac;
+        const sv = item.ev - item.pv;
+        const cpi = item.ac ? item.ev / item.ac : null;
+        const spi = item.pv ? item.ev / item.pv : null;
+        // Worst status determines overall performance category for filtering
+        const vals = [cpi, spi].filter((v) => v !== null);
+        const minIdx = vals.length ? Math.min(...vals) : 0;
+        const overallStatus = minIdx >= 0.95 ? 'good' : minIdx >= 0.9 ? 'warn' : 'bad';
+        return { ...item, cv, sv, cpi, spi, overallStatus };
+      });
+
+      const EAC_SCENARIOS = [
+        { key: 'combined', label: 'ترکیبی (CPI×SPI)', eac: 1225, overrun: 225 },
+        { key: 'current', label: 'ادامه کارایی فعلی', eac: 1111, overrun: 111 },
+        { key: 'budgeted', label: 'بقیه کار طبق بودجه', eac: 1065, overrun: 65 },
+        { key: 'bac', label: 'بودجه مصوب (BAC)', eac: 1000, overrun: 0 },
+      ];
+
+      /* -----------------------------------------
+         3. Application State
+         ----------------------------------------- */
+      const state = {
+        month: 4,
+        wbs: 'all',
+        status: 'all',
+        eacScenario: 'combined',
+        search: '',
+        chartMode: 'scurve', // 'scurve' | 'trend'
+        activeTab: 'actions', // 'actions' | 'clarify'
+      };
+
+      /* -----------------------------------------
+         4. Tooltip & Toast Utilities
+         ----------------------------------------- */
+      const tooltipEl = document.getElementById('chart-tooltip');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-text').textContent = msg;
+        box.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove('show'), 2800);
+      }
+
+      function showTooltip(evt, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.classList.add('visible');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+        moveTooltip(evt);
+      }
+
+      function moveTooltip(evt) {
+        const pad = 14;
+        const rect = tooltipEl.getBoundingClientRect();
+        let x = evt.clientX + pad;
+        let y = evt.clientY - rect.height - pad;
+        if (x + rect.width > window.innerWidth - 10) {
+          x = evt.clientX - rect.width - pad;
+        }
+        if (y < 10) {
+          y = evt.clientY + pad;
+        }
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+      }
+
+      function hideTooltip() {
+        tooltipEl.classList.remove('visible');
+        tooltipEl.setAttribute('aria-hidden', 'true');
+      }
+
+      /* -----------------------------------------
+         5. Smooth Bezier Path Generator for SVG
+         ----------------------------------------- */
+      function buildSmoothPath(pts) {
+        if (!pts.length) return '';
+        if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i === 0 ? i : i - 1];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      /* -----------------------------------------
+         6. Render Sparklines in KPI Cards
+         ----------------------------------------- */
+      function renderSparkline(svgId, values, color, highlightIdx) {
+        const svg = document.getElementById(svgId);
+        if (!svg) return;
+        const min = Math.min(...values) * 0.96;
+        const max = Math.max(...values) * 1.04;
+        const range = max - min || 1;
+        const W = 86;
+        const H = 34;
+        const pts = values.map((v, i) => ({
+          x: 4 + (i / Math.max(1, values.length - 1)) * (W - 8),
+          y: H - 4 - ((v - min) / range) * (H - 8),
+        }));
+        const linePath = buildSmoothPath(pts);
+        const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${H} L ${pts[0].x.toFixed(1)} ${H} Z`;
+        const gradId = `grad-${svgId}`;
+        const activePt = pts[Math.min(highlightIdx, pts.length - 1)];
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="${color}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path d="${areaPath}" fill="url(#${gradId})" />
+          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" />
+          <circle cx="${activePt.x.toFixed(1)}" cy="${activePt.y.toFixed(1)}" r="3.2" fill="${color}" stroke="#161c38" stroke-width="1.5" />
+        `;
+      }
+
+      /* -----------------------------------------
+         7. Render Row 1: KPI Cards
+         ----------------------------------------- */
+      function renderKPIs() {
+        const m = MONTHLY_DATA[state.month - 1];
+        const idx = state.month - 1;
+        const cv = m.ev - m.ac;
+        const sv = m.ev - m.pv;
+
+        // Subtitle update
+        document.getElementById('header-subtitle').innerHTML = `
+          <span>تاریخ وضعیت: <strong class="text-white font-semibold">پایان ماه ${fa(state.month)} از ۶</strong></span>
+          <span class="text-white/25">|</span>
+          <span>بودجه کل (BAC): <strong class="text-sky-300 font-semibold">۱٬۰۰۰ میلیون تومان</strong></span>
+        `;
+
+        // CPI
+        const cpiMeta = statusMeta(m.cpi);
+        document.getElementById('kpi-cpi-val').textContent = fa(m.cpi, 3);
+        const cpiStEl = document.getElementById('kpi-cpi-status');
+        cpiStEl.className = `text-[11px] font-bold ${cpiMeta.cls} truncate`;
+        cpiStEl.textContent = `${cpiMeta.icon} ${cpiMeta.label}`;
+        document.getElementById('kpi-cpi-sub').textContent = `CV: ${signedFa(cv)} میلیون تومان`;
+
+        // SPI
+        const spiMeta = statusMeta(m.spi);
+        document.getElementById('kpi-spi-val').textContent = fa(m.spi, 3);
+        const spiStEl = document.getElementById('kpi-spi-status');
+        spiStEl.className = `text-[11px] font-bold ${spiMeta.cls} truncate`;
+        spiStEl.textContent = `${spiMeta.icon} ${spiMeta.label}`;
+        document.getElementById('kpi-spi-sub').textContent = `SV: ${signedFa(sv)} میلیون تومان`;
+
+        // SPI(t)
+        const spitMeta = statusMeta(m.spit);
+        document.getElementById('kpi-spit-val').textContent = fa(m.spit, 3);
+        const spitStEl = document.getElementById('kpi-spit-status');
+        spitStEl.className = `text-[11px] font-bold ${spitMeta.cls} truncate`;
+        spitStEl.textContent = `${spitMeta.icon} ${spitMeta.label}`;
+        document.getElementById('kpi-spit-sub').textContent = `مدت پیش‌بینی: ${fa(m.estDur, 2)} ماه (برنامه ۶)`;
+
+        // TCPI & Selected EAC
+        document.getElementById('kpi-tcpi-val').textContent = fa(m.tcpi, 2);
+        const tcpiStEl = document.getElementById('kpi-tcpi-status');
+        if (m.tcpi > 1.1) {
+          tcpiStEl.className = 'text-[11px] font-bold text-bad truncate';
+          tcpiStEl.textContent = '▲ دستیابی بعید';
+        } else if (m.tcpi > 1.02) {
+          tcpiStEl.className = 'text-[11px] font-bold text-warn truncate';
+          tcpiStEl.textContent = '● نیازمند کنترل هزینه';
+        } else {
+          tcpiStEl.className = 'text-[11px] font-bold text-good truncate';
+          tcpiStEl.textContent = '✓ دست‌یافتنی';
+        }
+
+        const selEac = EAC_SCENARIOS.find((s) => s.key === state.eacScenario) || EAC_SCENARIOS[0];
+        document.getElementById('kpi-tcpi-sub').textContent = `EAC ${selEac.label.split(' ')[0]}: ${fa(selEac.eac)}`;
+
+        // Sparklines
+        const actualMonths = MONTHLY_DATA.slice(0, 4);
+        renderSparkline('spark-cpi', actualMonths.map((d) => d.cpi), '#38a3f1', idx);
+        renderSparkline('spark-spi', actualMonths.map((d) => d.spi), '#38a3f1', idx);
+        renderSparkline('spark-spit', actualMonths.map((d) => d.spit), '#38a3f1', idx);
+        renderSparkline('spark-tcpi', actualMonths.map((d) => d.tcpi), '#7c4dff', idx);
+      }
+
+      /* -----------------------------------------
+         8. Render Card 2.1: Multi-Ring Donut (پیشرفت و مصرف بودجه)
+         ----------------------------------------- */
+      function renderBudgetDonut() {
+        const m = MONTHLY_DATA[state.month - 1];
+        document.getElementById('budget-month-badge').textContent = `ماه ${fa(state.month)}`;
+
+        const rings = [
+          { label: 'برنامه (PV)', val: m.pv, pct: (m.pv / BAC) * 100, color: '#38a3f1', r: 58 },
+          { label: 'کار انجام‌شده (EV)', val: m.ev, pct: (m.ev / BAC) * 100, color: '#7c4dff', r: 44 },
+          { label: 'بودجه خرج‌شده (AC)', val: m.ac, pct: (m.ac / BAC) * 100, color: '#81d4fa', r: 30 },
+        ];
+
+        const svg = document.getElementById('donut-budget');
+        let html = '';
+        rings.forEach((ring) => {
+          const circ = 2 * Math.PI * ring.r;
+          const dash = (ring.pct / 100) * circ;
+          html += `
+            <circle cx="75" cy="75" r="${ring.r}" fill="none" stroke="#232c52" stroke-width="9" />
+            <circle
+              cx="75" cy="75" r="${ring.r}"
+              fill="none"
+              stroke="${ring.color}"
+              stroke-width="9"
+              stroke-linecap="round"
+              stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+              transform="rotate(-90 75 75)"
+              class="transition-all duration-500"
+            />
+          `;
+        });
+        html += `
+          <text x="75" y="73" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="Vazirmatn">${fa(rings[1].pct, 1)}٪</text>
+          <text x="75" y="88" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="Vazirmatn">پیشرفت EV</text>
+        `;
+        svg.innerHTML = html;
+
+        const legend = document.getElementById('legend-budget');
+        legend.innerHTML = rings
+          .map(
+            (r) => `
+          <div class="flex items-center justify-between gap-2 text-[11.5px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${r.color}"></span>
+              <span class="text-slate-300 truncate">${r.label}</span>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-white font-semibold">${fa(r.val)}</span>
+              <span class="text-slate-400 w-10 text-left">${fa(r.pct, 1)}٪</span>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      /* -----------------------------------------
+         9. Render Card 2.2: Horizontal Bars (EV by WBS)
+         ----------------------------------------- */
+      function renderEvWbsBars() {
+        const container = document.getElementById('bars-ev-wbs');
+        const sorted = [...WBS_DATA].sort((a, b) => b.ev - a.ev);
+        const maxVal = Math.max(...sorted.map((d) => d.ev), 1);
+
+        container.innerHTML = sorted
+          .map((item, idx) => {
+            const pct = (item.ev / maxVal) * 100;
+            const isHighlighted = state.wbs === 'all' ? idx === 0 : state.wbs === item.id;
+            const barColor = isHighlighted ? 'bg-accent' : 'bg-slateBar bar-fill-muted';
+            const opacityCls = state.wbs !== 'all' && state.wbs !== item.id ? 'opacity-45' : 'opacity-100';
+
+            return `
+              <div class="bar-row ${opacityCls} flex items-center gap-2.5 text-[11px]" data-wbs-click="${item.id}" title="کلیک برای فیلتر ${item.name}">
+                <span class="w-24 text-slate-300 truncate shrink-0">${item.short}</span>
+                <div class="flex-1 h-5 bg-[#11162e] rounded-sm overflow-hidden flex items-center">
+                  <div class="h-full ${barColor} rounded-sm transition-all duration-500" style="width:${Math.max(pct, item.ev > 0 ? 4 : 0)}%"></div>
+                </div>
+                <span class="w-8 text-left font-bold ${isHighlighted ? 'text-sky-300' : 'text-slate-300'} shrink-0">${fa(item.ev)}</span>
+              </div>
+            `;
+          })
+          .join('');
+
+        container.querySelectorAll('[data-wbs-click]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const clicked = el.getAttribute('data-wbs-click');
+            state.wbs = state.wbs === clicked ? 'all' : clicked;
+            document.getElementById('filter-wbs').value = state.wbs;
+            renderAll();
+          });
+        });
+      }
+
+      /* -----------------------------------------
+         10. Render Card 2.3: Horizontal Bars (EAC Forecast)
+         ----------------------------------------- */
+      function renderEacBars() {
+        const container = document.getElementById('bars-eac');
+        const maxVal = 1300;
+
+        container.innerHTML = EAC_SCENARIOS.map((sc) => {
+          const pct = (sc.eac / maxVal) * 100;
+          const isSelected = state.eacScenario === sc.key;
+          const barColor = isSelected ? 'bg-accent' : sc.key === 'bac' ? 'bg-violetAcc/70' : 'bg-slateBar bar-fill-muted';
+          return `
+            <div class="bar-row flex items-center gap-2.5 text-[11px]" data-eac-click="${sc.key}">
+              <span class="w-28 text-slate-300 truncate shrink-0">${sc.label}</span>
+              <div class="flex-1 h-5 bg-[#11162e] rounded-sm overflow-hidden flex items-center">
+                <div class="h-full ${barColor} rounded-sm transition-all duration-500" style="width:${pct.toFixed(1)}%"></div>
+              </div>
+              <span class="w-10 text-left font-bold ${isSelected ? 'text-sky-300' : 'text-slate-300'} shrink-0">${fa(sc.eac)}</span>
+            </div>
+          `;
+        }).join('');
+
+        const active = EAC_SCENARIOS.find((s) => s.key === state.eacScenario) || EAC_SCENARIOS[0];
+        document.getElementById('eac-overrun-val').textContent = `+${fa(active.overrun)} میلیون تومان`;
+
+        container.querySelectorAll('[data-eac-click]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const key = el.getAttribute('data-eac-click');
+            if (key !== 'bac') {
+              state.eacScenario = key;
+              document.getElementById('filter-eac').value = key;
+              renderAll();
+            }
+          });
+        });
+      }
+
+      /* -----------------------------------------
+         11. Render Card 2.4: Ranked Thin Progress Bars (WBS)
+         ----------------------------------------- */
+      function renderRankedProgress() {
+        const container = document.getElementById('ranked-progress');
+        container.innerHTML = WBS_DATA.map((item) => {
+          const isDimmed = state.wbs !== 'all' && state.wbs !== item.id;
+          return `
+            <div class="bar-row ${isDimmed ? 'opacity-40' : 'opacity-100'} space-y-1" data-prog-wbs="${item.id}">
+              <div class="flex items-center gap-2.5">
+                <div class="flex-1 h-[6px] bg-[#242e55] rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-l from-accentBright to-accent rounded-full transition-all duration-500" style="width:${item.progress}%"></div>
+                </div>
+                <span class="text-[11px] font-bold text-slate-200 w-9 text-left shrink-0">${fa(item.progress)}٪</span>
+              </div>
+              <div class="text-[11px] text-slate-300/90 truncate">${item.name}</div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-prog-wbs]').forEach((el) => {
+          el.addEventListener('click', () => {
+            const id = el.getAttribute('data-prog-wbs');
+            state.wbs = state.wbs === id ? 'all' : id;
+            document.getElementById('filter-wbs').value = state.wbs;
+            renderAll();
+          });
+        });
+      }
+
+      /* -----------------------------------------
+         12. Render Card 3.1: Segmented Donut (AC Distribution)
+         ----------------------------------------- */
+      function renderAcDonut() {
+        const acItems = [
+          { name: 'اسکلت و سقف', val: 250, color: '#7c4dff' },
+          { name: 'خاکی و فونداسیون', val: 225, color: '#38a3f1' },
+          { name: 'طراحی و مجوزها', val: 95, color: '#22d3ee' },
+          { name: 'تأسیسات', val: 80, color: '#6366f1' },
+        ];
+        const total = acItems.reduce((s, d) => s + d.val, 0);
+        const r = 52;
+        const circ = 2 * Math.PI * r;
+        let offset = 0;
+
+        let svgHtml = `<circle cx="75" cy="75" r="${r}" fill="none" stroke="#222a4d" stroke-width="16" />`;
+        acItems.forEach((d) => {
+          const frac = d.val / total;
+          const dash = frac * circ;
+          svgHtml += `
+            <circle
+              cx="75" cy="75" r="${r}"
+              fill="none"
+              stroke="${d.color}"
+              stroke-width="16"
+              stroke-dasharray="${(dash - 1.5).toFixed(2)} ${circ.toFixed(2)}"
+              stroke-dashoffset="${(-offset).toFixed(2)}"
+              transform="rotate(-90 75 75)"
+            />
+          `;
+          offset += dash;
+        });
+
+        svgHtml += `
+          <text x="75" y="73" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="Vazirmatn">${fa(total)}</text>
+          <text x="75" y="88" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="Vazirmatn">میلیون تومان</text>
+        `;
+        document.getElementById('donut-ac').innerHTML = svgHtml;
+
+        document.getElementById('legend-ac').innerHTML = acItems
+          .map((d) => {
+            const pct = (d.val / total) * 100;
+            return `
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${d.color}"></span>
+                  <span class="text-slate-300 truncate">${d.name}</span>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-white font-semibold">${fa(d.val)}</span>
+                  <span class="text-slate-400 w-10 text-left">${fa(pct, 1)}٪</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      /* -----------------------------------------
+         13. Render Card 3.2: Wide Smooth Curve Chart (S-Curve / Indices Trend)
+         ----------------------------------------- */
+      function renderMainCurveChart() {
+        const svg = document.getElementById('main-curve-svg');
+        const titleEl = document.getElementById('main-chart-title');
+        const legendEl = document.getElementById('main-chart-legend');
+
+        const isSCurve = state.chartMode === 'scurve';
+        const W = 560;
+        const H = 235;
+        const padL = 44;
+        const padR = 20;
+        const padT = 18;
+        const padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        let xCount, yMin, yMax, yTicks, series, decimals;
+
+        if (isSCurve) {
+          titleEl.textContent = 'منحنی S تجمعی پروژه (میلیون تومان)';
+          xCount = 6;
+          yMin = 0;
+          yMax = 1000;
+          yTicks = [0, 250, 500, 750, 1000];
+          decimals = 0;
+          series = [
+            { name: 'PV برنامه', color: '#38a3f1', values: [100, 250, 480, 730, 920, 1000] },
+            { name: 'EV کسب‌شده', color: '#22c55e', values: [90, 255, 445, 585] },
+            { name: 'AC هزینه واقعی', color: '#7c4dff', values: [95, 260, 460, 650] },
+          ];
+        } else {
+          titleEl.textContent = 'روند شاخص‌های تجمعی عملکرد';
+          xCount = 4;
+          yMin = 0.7;
+          yMax = 1.1;
+          yTicks = [0.7, 0.8, 0.9, 1.0, 1.1];
+          decimals = 3;
+          series = [
+            { name: 'CPI', color: '#ff5277', values: [0.947, 0.981, 0.967, 0.900] },
+            { name: 'SPI', color: '#38a3f1', values: [0.900, 1.020, 0.927, 0.801] },
+            { name: 'SPI(t)', color: '#22c55e', values: [0.900, 1.011, 0.949, 0.855] },
+          ];
+        }
+
+        // Update Legend
+        legendEl.innerHTML =
+          series
+            .map(
+              (s) => `
+          <span class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${s.color}"></span>
+            <span>${s.name}</span>
+          </span>`
+            )
+            .join('') +
+          (!isSCurve
+            ? `<span class="flex items-center gap-1.5 text-slate-400"><span class="w-4 border-t border-dashed border-slate-400"></span><span>خط هدف ۱٫۰۰</span></span>`
+            : '');
+
+        const getX = (i) => padL + (i / (xCount - 1)) * plotW;
+        const getY = (v) => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+        let html = `<defs>`;
+        series.forEach((s, idx) => {
+          html += `
+            <linearGradient id="curveGrad${idx}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${s.color}" stop-opacity="0.24" />
+              <stop offset="100%" stop-color="${s.color}" stop-opacity="0.0" />
+            </linearGradient>
+          `;
+        });
+        html += `</defs>`;
+
+        // Horizontal Gridlines & Y-Axis Labels
+        yTicks.forEach((tick) => {
+          const y = getY(tick);
+          html += `
+            <line x1="${padL}" x2="${W - padR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="10.5" font-family="Vazirmatn">${fa(tick, isSCurve ? 0 : 1)}</text>
+          `;
+        });
+
+        // Target 1.00 Dashed Line for Trend Mode
+        if (!isSCurve) {
+          const yTarget = getY(1.0);
+          html += `<line x1="${padL}" x2="${W - padR}" y1="${yTarget.toFixed(1)}" y2="${yTarget.toFixed(1)}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5 4" />`;
+        }
+
+        // Selected Month Vertical Highlight Line
+        if (state.month <= xCount) {
+          const selX = getX(state.month - 1);
+          html += `<line x1="${selX.toFixed(1)}" x2="${selX.toFixed(1)}" y1="${padT}" y2="${padT + plotH}" stroke="rgba(56,163,241,0.35)" stroke-width="1.2" stroke-dasharray="3 3" />`;
+        }
+
+        // X-Axis Labels
+        for (let i = 0; i < xCount; i++) {
+          const x = getX(i);
+          const isSel = i + 1 === state.month;
+          html += `<text x="${x.toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="${isSel ? '#38a3f1' : '#94a3b8'}" font-weight="${isSel ? '700' : '400'}" font-size="11" font-family="Vazirmatn">ماه ${fa(i + 1)}</text>`;
+        }
+
+        // Smooth Curves + Area Fill + Points
+        series.forEach((s, sIdx) => {
+          const pts = s.values.map((v, i) => ({ x: getX(i), y: getY(v), v }));
+          const path = buildSmoothPath(pts);
+          const area = `${path} L ${pts[pts.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+          html += `<path d="${area}" fill="url(#curveGrad${sIdx})" />`;
+          html += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linecap="round" />`;
+          pts.forEach((pt, i) => {
+            const r = i + 1 === state.month ? 4.8 : 3.5;
+            html += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${s.color}" stroke="#161c38" stroke-width="1.8" />`;
+          });
+        });
+
+        // Interactive Hover Columns
+        const colW = plotW / xCount;
+        for (let i = 0; i < xCount; i++) {
+          const cx = getX(i);
+          html += `<rect class="curve-hit" data-month-idx="${i}" x="${(cx - colW / 2).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer" />`;
+        }
+
+        svg.innerHTML = html;
+
+        // Bind Hover Tooltips
+        svg.querySelectorAll('.curve-hit').forEach((rect) => {
+          const i = Number(rect.getAttribute('data-month-idx'));
+          const rows = series
+            .filter((s) => i < s.values.length)
+            .map(
+              (s) => `
+              <div class="flex items-center justify-between gap-4 mt-1">
+                <span class="flex items-center gap-1.5 text-slate-300">
+                  <span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>
+                  ${s.name}
+                </span>
+                <strong class="text-white">${fa(s.values[i], decimals)}</strong>
+              </div>
+            `
+            )
+            .join('');
+
+          const tipHtml = `
+            <div class="font-bold text-sky-300 pb-1 mb-1 border-b border-white/10">پایان ماه ${fa(i + 1)}</div>
+            ${rows}
+          `;
+
+          rect.addEventListener('mouseenter', (e) => showTooltip(e, tipHtml));
+          rect.addEventListener('mousemove', moveTooltip);
+          rect.addEventListener('mouseleave', hideTooltip);
+          rect.addEventListener('click', () => {
+            if (i < 4) {
+              state.month = i + 1;
+              document.getElementById('filter-month').value = String(state.month);
+              renderAll();
+            }
+          });
+        });
+      }
+
+      /* -----------------------------------------
+         14. Render Row 4: WBS Performance Table
+         ----------------------------------------- */
+      function renderWbsTable() {
+        const tbody = document.getElementById('wbs-table-body');
+        const q = state.search.trim().toLowerCase();
+
+        const filtered = WBS_DATA.filter((item) => {
+          if (state.wbs !== 'all' && item.id !== state.wbs) return false;
+          if (state.status !== 'all' && item.overallStatus !== state.status) return false;
+          if (q && !item.name.toLowerCase().includes(q) && !item.short.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        document.getElementById('wbs-count-badge').textContent = `نمایش ${fa(filtered.length)} از ${fa(WBS_DATA.length)} بسته کاری`;
+
+        if (!filtered.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="9" class="py-8 text-center text-slate-400">
+                هیچ بسته کاری با فیلترهای انتخابی یافت نشد.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const badge = (val) => {
+          const m = statusMeta(val);
+          if (val === null) return `<span class="text-slate-500">—</span>`;
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-bold text-[11px] ${m.cls} ${m.bg}">${m.icon} ${fa(val, 2)}</span>`;
+        };
+
+        tbody.innerHTML = filtered
+          .map((item) => {
+            const cvCls = item.cv < 0 ? 'text-bad font-semibold' : item.cv > 0 ? 'text-good font-semibold' : 'text-slate-300';
+            const svCls = item.sv < 0 ? 'text-bad font-semibold' : item.sv > 0 ? 'text-good font-semibold' : 'text-slate-300';
+            return `
+              <tr class="hover:bg-white/[0.04] transition cursor-pointer" data-row-wbs="${item.id}">
+                <td class="py-3 px-3.5 font-semibold text-white">${item.name}</td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-2">
+                    <div class="w-16 h-1.5 bg-[#242e55] rounded-full overflow-hidden">
+                      <div class="h-full bg-accent rounded-full" style="width:${item.progress}%"></div>
+                    </div>
+                    <span class="text-slate-200">${fa(item.progress)}٪</span>
+                  </div>
+                </td>
+                <td class="py-3 px-3 text-slate-200">${fa(item.pv)}</td>
+                <td class="py-3 px-3 text-slate-200">${fa(item.ev)}</td>
+                <td class="py-3 px-3 text-slate-200">${fa(item.ac)}</td>
+                <td class="py-3 px-3 ${cvCls}">${signedFa(item.cv)}</td>
+                <td class="py-3 px-3 ${svCls}">${signedFa(item.sv)}</td>
+                <td class="py-3 px-3">${badge(item.cpi)}</td>
+                <td class="py-3 px-3">${badge(item.spi)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        tbody.querySelectorAll('[data-row-wbs]').forEach((row) => {
+          row.addEventListener('click', () => {
+            const id = row.getAttribute('data-row-wbs');
+            state.wbs = state.wbs === id ? 'all' : id;
+            document.getElementById('filter-wbs').value = state.wbs;
+            renderAll();
+          });
+        });
+      }
+
+      /* -----------------------------------------
+         15. Master Render & Filter Indicator
+         ----------------------------------------- */
+      function renderAll() {
+        const hasFilter =
+          state.month !== 4 ||
+          state.wbs !== 'all' ||
+          state.status !== 'all' ||
+          state.eacScenario !== 'combined' ||
+          state.search.trim() !== '';
+        document.getElementById('active-filter-hint').classList.toggle('hidden', !hasFilter);
+
+        renderKPIs();
+        renderBudgetDonut();
+        renderEvWbsBars();
+        renderEacBars();
+        renderRankedProgress();
+        renderAcDonut();
+        renderMainCurveChart();
+        renderWbsTable();
+      }
+
+      function resetFilters() {
+        state.month = 4;
+        state.wbs = 'all';
+        state.status = 'all';
+        state.eacScenario = 'combined';
+        state.search = '';
+
+        document.getElementById('filter-month').value = '4';
+        document.getElementById('filter-wbs').value = 'all';
+        document.getElementById('filter-status').value = 'all';
+        document.getElementById('filter-eac').value = 'combined';
+        document.getElementById('global-search').value = '';
+
+        renderAll();
+        showToast('همه فیلترها به حالت پیش‌فرض بازنشانی شدند.');
+      }
+
+      /* -----------------------------------------
+         16. CSV Export with UTF-8 BOM
+         ----------------------------------------- */
+      function exportWbsCsv() {
+        try {
+          const headers = ['بسته کاری', 'پیشرفت (%)', 'PV', 'EV', 'AC', 'CV', 'SV', 'CPI', 'SPI'];
+          const rows = WBS_DATA.map((d) => [
+            `"${d.name}"`,
+            d.progress,
+            d.pv,
+            d.ev,
+            d.ac,
+            d.cv,
+            d.sv,
+            d.cpi !== null ? d.cpi.toFixed(2) : '',
+            d.spi !== null ? d.spi.toFixed(2) : '',
+          ]);
+          const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'EVM_WBS_Soleh_Sanati.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('فایل CSV جدول بسته‌های کاری با موفقیت دانلود شد.');
+        } catch (err) {
+          showToast('خطا در تولید فایل خروجی CSV.');
+        }
+      }
+
+      /* -----------------------------------------
+         17. Event Listeners & UI Interactions
+         ----------------------------------------- */
+      function bindEvents() {
+        // Filter dropdowns
+        document.getElementById('filter-month').addEventListener('change', (e) => {
+          state.month = Number(e.target.value);
+          renderAll();
+        });
+        document.getElementById('filter-wbs').addEventListener('change', (e) => {
+          state.wbs = e.target.value;
+          renderAll();
+        });
+        document.getElementById('filter-status').addEventListener('change', (e) => {
+          state.status = e.target.value;
+          renderAll();
+        });
+        document.getElementById('filter-eac').addEventListener('change', (e) => {
+          state.eacScenario = e.target.value;
+          renderAll();
+        });
+        document.getElementById('global-search').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          renderAll();
+        });
+
+        // Reset buttons
+        document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+        document.getElementById('fab-reset').addEventListener('click', resetFilters);
+
+        // Chart mode toggles
+        const btnScurve = document.getElementById('btn-mode-scurve');
+        const btnTrend = document.getElementById('btn-mode-trend');
+
+        btnScurve.addEventListener('click', () => {
+          state.chartMode = 'scurve';
+          btnScurve.className = 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 bg-accent text-white shadow transition cursor-pointer';
+          btnTrend.className = 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+          renderMainCurveChart();
+        });
+
+        btnTrend.addEventListener('click', () => {
+          state.chartMode = 'trend';
+          btnTrend.className = 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 bg-accent text-white shadow transition cursor-pointer';
+          btnScurve.className = 'px-2.5 py-1.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+          renderMainCurveChart();
+        });
+
+        // Actions / Clarifications Tabs
+        const tabActions = document.getElementById('tab-actions');
+        const tabClarify = document.getElementById('tab-clarify');
+        const panelActions = document.getElementById('panel-actions');
+        const panelClarify = document.getElementById('panel-clarify');
+
+        tabActions.addEventListener('click', () => {
+          tabActions.className = 'flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold bg-accent text-white transition cursor-pointer';
+          tabClarify.className = 'flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+          panelActions.classList.remove('hidden');
+          panelClarify.classList.add('hidden');
+        });
+
+        tabClarify.addEventListener('click', () => {
+          tabClarify.className = 'flex-1 py-1.5 px-2 rounded-md text-[11px] font-bold bg-accent text-white transition cursor-pointer';
+          tabActions.className = 'flex-1 py-1.5 px-2 rounded-md text-[11px] font-semibold text-slate-300 hover:text-white transition cursor-pointer';
+          panelClarify.classList.remove('hidden');
+          panelActions.classList.add('hidden');
+        });
+
+        // Sidebar Desktop Collapse & Mobile Drawer
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('mobile-drawer-overlay');
+
+        document.getElementById('sidebar-collapse-btn').addEventListener('click', () => {
+          sidebar.classList.toggle('collapsed');
+        });
+
+        const openMobileMenu = () => {
+          sidebar.classList.remove('translate-x-full');
+          overlay.classList.remove('hidden');
+        };
+        const closeMobileMenu = () => {
+          sidebar.classList.add('translate-x-full');
+          overlay.classList.add('hidden');
+        };
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', openMobileMenu);
+        document.getElementById('mobile-close-btn').addEventListener('click', closeMobileMenu);
+        overlay.addEventListener('click', closeMobileMenu);
+
+        // Sidebar Active Highlight on Click
+        document.querySelectorAll('.nav-item').forEach((link) => {
+          link.addEventListener('click', () => {
+            document.querySelectorAll('.nav-item').forEach((l) => {
+              l.classList.remove('bg-pill', 'text-white', 'shadow-md', 'shadow-sky-500/20', 'font-semibold');
+              l.classList.add('text-slate-300', 'font-medium');
+            });
+            link.classList.add('bg-pill', 'text-white', 'shadow-md', 'shadow-sky-500/20', 'font-semibold');
+            link.classList.remove('text-slate-300', 'font-medium');
+            if (window.innerWidth < 1024) closeMobileMenu();
+          });
+        });
+
+        // Quick Actions (Print, Export, Scroll to Table, Notification)
+        document.getElementById('fab-print').addEventListener('click', () => window.print());
+        document.getElementById('top-print-btn').addEventListener('click', () => window.print());
+        document.getElementById('fab-export').addEventListener('click', exportWbsCsv);
+        document.getElementById('fab-table').addEventListener('click', () => {
+          document.getElementById('section-wbs-table').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        document.getElementById('top-notif-btn').addEventListener('click', () => {
+          showToast('هشدار فعال: افت CPI ماه ۴ به ۰٫۷۴ و تأخیر حدود ۱ ماهه در پروژه.');
+        });
+      }
+
+      // Initialize Dashboard
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
